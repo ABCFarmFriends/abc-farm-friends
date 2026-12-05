@@ -1,0 +1,159 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC Farm Friends</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#a9e5ff,#eaffb9);min-height:100vh;text-align:center;color:#31532b}
+header{background:#fff8df;padding:20px;border-bottom:5px solid #8ac64c}
+h1{margin:5px;color:#39812e}
+main{max-width:850px;margin:auto;padding:20px}
+button{font:inherit;font-weight:bold;border:0;border-radius:18px;padding:16px;margin:6px;background:#fff7dc;color:#31532b;box-shadow:0 4px 0 #b3c98a;cursor:pointer}
+button:active{transform:translateY(3px)}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.menu button{min-height:100px;font-size:20px}
+.menu button:nth-child(2n){background:#ffe1a1}
+.animal{font-size:110px;margin:15px}
+.big{font-size:65px;font-weight:bold}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center}
+.tile{font-size:40px;min-width:75px;min-height:85px}
+.farm{font-size:48px;padding:15px}
+.panel{background:#ffffffbd;border-radius:25px;padding:20px}
+.confetti{position:fixed;top:-30px;pointer-events:none;animation:fall 2s linear forwards;font-size:28px}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>ABC Farm Friends</h1>
+Little learners, big farm adventures!
+<div id="stars"></div>
+</header>
+<main id="app"></main>
+<script>
+const animals=[
+["🐮","Clover the Cow","Moo"],
+["🐷","Penny the Pig","Oink"],
+["🐥","Sunny the Chick","Peep"],
+["🐑","Woolly the Sheep","Baa"],
+["🦆","Daisy the Duck","Quack"],
+["🐴","Buddy the Horse","Neigh"],
+["🐐","Billy the Goat","Maa"],
+["🐱","Rosie the Kitten","Meow"]
+];
+const words=["Apple","Barn","Cow","Duck","Egg","Farm","Goat","Horse","Insect","Jam","Kitten","Lamb","Milk","Nest","Oats","Pig","Quilt","Rabbit","Sheep","Tractor","Umbrella","Vegetables","Wagon","Xylophone","Yarn","Zucchini"];
+const pictures=["🍎","🏡","🐮","🦆","🥚","🚜","🐐","🐴","🐞","🍓","🐱","🐑","🥛","🪺","🌾","🐷","🧵","🐰","🐑","🚜","☂️","🥕","🛒","🎵","🧶","🥒"];
+let saved={stars:0,stickers:[]};
+try{saved=JSON.parse(localStorage.getItem("farmFriends"))||saved}catch(e){}
+const app=document.getElementById("app");
+function say(t){
+if("speechSynthesis" in window){
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.rate=.85;u.pitch=1.15;u.lang="en-US";
+speechSynthesis.speak(u);
+}}
+function update(){
+document.getElementById("stars").textContent="⭐ "+saved.stars+" stars";
+try{localStorage.setItem("farmFriends",JSON.stringify(saved))}catch(e){}
+}
+function reward(i){
+saved.stars++;
+if(!saved.stickers.includes(i))saved.stickers.push(i);
+update();
+for(let j=0;j<25;j++){
+let p=document.createElement("span");
+p.className="confetti";
+p.textContent=["🎉","⭐","🌸","✨"][j%4];
+p.style.left=Math.random()*100+"%";
+p.style.animationDelay=Math.random()*.5+"s";
+document.body.appendChild(p);
+setTimeout(()=>p.remove(),2600);
+}}
+function back(){return '<button onclick="home()">🏡 Home</button>'}
+function home(){
+app.innerHTML='<div class="farm">🌳 🏡 🚜 🌻</div><h2>Welcome to our farm!</h2><div class="menu"><button onclick="abc(0)">🔤<br>Learn ABCs</button><button onclick="meet(0)">🐮<br>Animal Sounds</button><button onclick="matchMenu()">🧩<br>Matching Game</button><button onclick="songs()">🎵<br>Sing Along</button><button onclick="count()">🔢<br>Counting Fun</button><button onclick="stickers()">⭐<br>Sticker Barn</button></div><div class="farm">🐮 🐷 🐥 🐑 🦆 🐴 🐐 🐱</div>';
+}
+function abc(i){
+let letter=String.fromCharCode(65+i);
+app.innerHTML=back()+`<div class="panel"><div class="big">${letter} ${letter.toLowerCase()}</div><div class="animal">${pictures[i]}</div><h2>${words[i]}</h2><button onclick="say('${letter} is for ${words[i]}')">🔊 Listen</button><br><button onclick="abc(${(i+25)%26})">⬅ Back</button><button onclick="abc(${(i+1)%26})">Next ➡</button></div>`;
+say(letter+" is for "+words[i]);
+if(i===25)reward(0);
+}
+function meet(i){
+let a=animals[i];
+app.innerHTML=back()+`<div class="panel"><div class="animal">${a[0]}</div><h2>${a[1]}</h2><button onclick="say('${a[2]}! ${a[2]}!')">🔊 Hear me!</button><button onclick="reward(${i});say('You earned a sticker!')">⭐ Collect sticker</button><br><button onclick="meet(${(i+7)%8})">⬅ Back</button><button onclick="meet(${(i+1)%8})">Next animal ➡</button></div>`;
+say("Hello! I am "+a[1]);
+}
+let deck=[],opened=[],found=[],locked=false;
+function matchMenu(){
+app.innerHTML=back()+'<h2>Find the matching animals!</h2><button onclick="startMatch(3)">Easy: 3 pairs</button><button onclick="startMatch(6)">Challenge: 6 pairs</button>';
+}
+function startMatch(n){
+deck=Array.from({length:n},(_,i)=>[i,i]).flat();
+for(let i=deck.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[deck[i],deck[j]]=[deck[j],deck[i]];
+}
+opened=[];found=[];locked=false;drawMatch();
+}
+function drawMatch(){
+app.innerHTML=back()+'<h2>Find the matching friends!</h2><div class="tiles">'+deck.map((a,i)=>`<button class="tile" onclick="flip(${i})">${opened.includes(i)||found.includes(i)?animals[a][0]:"❓"}</button>`).join("")+'</div><p>Pairs found: '+found.length/2+'</p>';
+}
+function flip(i){
+if(locked||found.includes(i)||opened.includes(i))return;
+opened.push(i);drawMatch();
+if(opened.length===2){
+if(deck[opened[0]]===deck[opened[1]]){
+found.push(...opened);opened=[];
+say("Great match!");drawMatch();
+if(found.length===deck.length){
+reward(1);say("Wonderful! You found them all!");
+app.innerHTML+='<h2>🎉 Great job!</h2><button onclick="matchMenu()">Play again</button>';
+}
+}else{
+locked=true;
+setTimeout(()=>{opened=[];locked=false;if(app.textContent.includes("Pairs found"))drawMatch()},900);
+}
+}}
+let n=1;
+function count(){
+n=1+Math.floor(Math.random()*10);
+app.innerHTML=back()+`<div class="panel"><h2>How many chicks?</h2><div style="font-size:48px">${"🐥 ".repeat(n)}</div><button onclick="say(Array.from({length:n},(_,i)=>i+1).join(', '))">🔊 Count with me</button><div class="tiles">${Array.from({length:10},(_,i)=>`<button onclick="answer(${i+1})">${i+1}</button>`).join("")}</div><h2 id="feedback"></h2></div>`;
+}
+function answer(x){
+if(x===n){
+reward(2);say("Wonderful counting!");
+document.getElementById("feedback").innerHTML='🎉 Correct! <button onclick="count()">Next</button>';
+}else{say("Try again");document.getElementById("feedback").textContent="Try again!";}
+}
+const rhymes=[
+"Good morning cow, good morning sheep. Sunny chick says peep peep peep. Penny pig comes out to play. Welcome to our farm today!",
+"One little chick says hello to you. Here comes another, now we have two. Three little chicks dance in the sun. Four little chicks are having fun. Five little chicks flap their wings. Come to the farm and count everything!"
+];
+function songs(){
+app.innerHTML=back()+'<div class="panel"><div class="animal">🎵🐥</div><h2>Farm Rhymes</h2><button onclick="say(rhymes[0])">Good Morning Farm</button><button onclick="say(rhymes[1])">Count With Sunny</button><button onclick="melody()">🎶 Play music</button></div>';
+}
+function melody(){
+try{
+let c=new(window.AudioContext||window.webkitAudioContext)();
+[262,330,392,330,294,349,392,523,392,330,294,262].forEach((f,i)=>{
+let o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.3;
+o.frequency.value=f;o.type="sine";
+g.gain.setValueAtTime(.12,t);
+g.gain.exponentialRampToValueAtTime(.001,t+.28);
+o.connect(g);g.connect(c.destination);
+o.start(t);o.stop(t+.3);
+});
+}catch(e){}
+}
+function stickers(){
+app.innerHTML=back()+'<h2>⭐ My Sticker Barn</h2><div class="tiles">'+animals.map((a,i)=>`<div style="padding:12px;width:135px;background:white;border-radius:20px;margin:5px"><div style="font-size:55px">${saved.stickers.includes(i)?a[0]:"🔒"}</div>${a[1]}</div>`).join("")+'</div><p>Collect all eight farm friends!</p>';
+}
+update();home();
+</script>
+</body>
+</html>
